@@ -30,15 +30,6 @@ global keyboardId := AHI.GetKeyboardId(0x27A7, 0x2501)
 macroKeyboardCM := AHI.CreateContextManager(keyboardId)
 
 ;; FUNCTIONS
-leftHandler(pressed) {
-    if (!pressed)
-        flyOut("YOU RELEASED THE LEFT", , "top")
-    else {
-        ; flyOut("YOU PRESSED THE LEFT", , "bottom")
-        ; code that will fire on every keypress (so multiple times when holding)
-    }
-}
-
 escHandler(n) {
     switch n {
         case 1:
@@ -48,16 +39,35 @@ escHandler(n) {
             SetTimer(ExitApp, -1000)
     }
 }
+handleRight(n) {
+    switch n {
+        case 1:
+            Send("#{Right}")
+        case 2:
+            Send("+#{Right}")
+
+    }
+}
+handleLeft(n) {
+    switch n {
+        case 1:
+            Send("#{Left}")
+        case 2:
+            Send("#+{Left}")
+
+    }
+}
 
 ;; #HOTIF Section used by ONLY the macro keyboard
 #HotIf macroKeyboardCM.IsActive
-Right:: flyOut("YOU ARE ABSOLUTELY RIGHT")
+Right:: HandleTap("Right", handleRight)
+Left:: HandleTap("Left", handleLeft)
+Up::#Up
+Down::#Down
 
 ;; #HOTIF Section used by any keyboard EXCEPT the macro keyboard
 #HotIf !macroKeyboardCM.IsActive
-Right:: flyOut("BUT YOU ARE ALSO RIGHT", , , 2)
 
 ;; #HOTIF Section used by ALL keyboards (put AutoHotInterception subscriptions here)
 #HotIf
-AHI.SubscribeKey(keyboardId, 331, true, leftHandler)
 Esc:: HandleTap("Esc", escHandler)
