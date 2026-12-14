@@ -28,6 +28,7 @@ Persistent
 
 global AHI := AutoHotInterception()
 global keyboardId := AHI.GetKeyboardId(0x27A7, 0x2501)
+;global keyboardId := AHI.GetKeyboardIdFromHandle("HID\{00001812-0000-1000-8000-00805f9b34fb}_Dev_VID&02046d_PID&b378_REV&0015&Col01")
 global contextSensitive := false
 global modes := ["Window Management", "Context Sensitive", "Shortcuts"]
 global modeIndex := 1
@@ -90,7 +91,7 @@ PgDn:: {
     global modeIndex
     global modes
     modeIndex := cycleArrayIndex(modes, modeIndex)
-    flyOut(arrayIndexToCarousselString(modeIndex, modes), flyOutduration_StatusUpdate, , 2)
+    flyOut(arrayIndexToCarousselString(modeIndex, modes, "vertical"), flyOutduration_StatusUpdate, , 2)
 }
 
 ;; #HOTIF Section used by any keyboard EXCEPT the macro keyboard
