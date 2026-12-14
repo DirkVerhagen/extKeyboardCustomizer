@@ -60,7 +60,7 @@ handleRight(n) {
 
         }
     else if (modes[modeIndex] == "Context Sensitive") {
-        flyOut("Currently selected window: " . WinGetTitle("A"), , , 2)
+        flyOut("Currently selected window: " . WinGetTitle("A") . "`n" . "Currently selected process: " . WinGetProcessName("A"), flyOutduration_StatusUpdate, , 2, , "0000FF")
     }
 }
 handleLeft(n) {
@@ -76,7 +76,7 @@ handleLeft(n) {
 
         }
     else if (modes[modeIndex] == "Context Sensitive") {
-        flyOut("Currently selected window: " . WinGetTitle("A"), , , 2)
+        flyOut("Currently selected window: " . WinGetTitle("A") . "`n" . "Currently selected process: " . WinGetProcessName("A"), flyOutduration_StatusUpdate, , 2, , "0000FF")
     }
 }
 
