@@ -24,13 +24,20 @@ Persistent
 #include "..\lib\AutoHotInterception.ahk"
 #include "..\lib\personal\notifications.ahk"
 #include "..\lib\personal\tapHandlers.ahk"
+#include "..\lib\personal\converters.ahk"
 
 global AHI := AutoHotInterception()
 global keyboardId := AHI.GetKeyboardId(0x27A7, 0x2501)
+global contextSensitive := false
+global modes := ["Window Management", "Context Sensitive", "Shortcuts"]
+global modeIndex := 1
 macroKeyboardCM := AHI.CreateContextManager(keyboardId)
 
 ;; FUNCTIONS
 escHandler(n) {
+    global contextSensitive
+    global modes
+    global modeIndex
     switch n {
         case 1:
             Send("{Esc}")
@@ -38,23 +45,38 @@ escHandler(n) {
             flyOut("Ending Macro Keyboard script", , , 2)
             SetTimer(ExitApp, -1000)
     }
+
 }
 handleRight(n) {
-    switch n {
-        case 1:
-            Send("#{Right}")
-        case 2:
-            Send("+#{Right}")
+    global contextSensitive
+    global modes
+    global modeIndex
+    if (modes[modeIndex] == "Window Management")
+        switch n {
+            case 1:
+                Send("#{Right}")
+            case 2:
+                Send("+#{Right}")
 
+        }
+    else if (modes[modeIndex] == "Context Sensitive") {
+        flyOut("Currently selected window: " . WinGetTitle("A"), , , 2)
     }
 }
 handleLeft(n) {
-    switch n {
-        case 1:
-            Send("#{Left}")
-        case 2:
-            Send("#+{Left}")
+    global contextSensitive
+    global modes
+    global modeIndex
+    if (modes[modeIndex] == "Window Management")
+        switch n {
+            case 1:
+                Send("#{Left}")
+            case 2:
+                Send("#+{Left}")
 
+        }
+    else if (modes[modeIndex] == "Context Sensitive") {
+        flyOut("Currently selected window: " . WinGetTitle("A"), , , 2)
     }
 }
 
@@ -64,6 +86,12 @@ Right:: HandleTap("Right", handleRight)
 Left:: HandleTap("Left", handleLeft)
 Up::#Up
 Down::#Down
+PgDn:: {
+    global modeIndex
+    global modes
+    modeIndex := cycleArrayIndex(modes, modeIndex)
+    flyOut(arrayIndexToCarousselString(modeIndex, modes), flyOutduration_StatusUpdate, , 2)
+}
 
 ;; #HOTIF Section used by any keyboard EXCEPT the macro keyboard
 #HotIf !macroKeyboardCM.IsActive
