@@ -29,14 +29,12 @@ Persistent
 global AHI := AutoHotInterception()
 global keyboardId := AHI.GetKeyboardId(0x27A7, 0x2501)
 ;global keyboardId := AHI.GetKeyboardIdFromHandle("HID\{00001812-0000-1000-8000-00805f9b34fb}_Dev_VID&02046d_PID&b378_REV&0015&Col01")
-global contextSensitive := false
 global modes := ["Window Management", "Context Sensitive", "Shortcuts"]
 global modeIndex := 1
 macroKeyboardCM := AHI.CreateContextManager(keyboardId)
 
 ;; FUNCTIONS
 escHandler(n) {
-    global contextSensitive
     global modes
     global modeIndex
     switch n {
@@ -49,7 +47,6 @@ escHandler(n) {
 
 }
 handleRight(n) {
-    global contextSensitive
     global modes
     global modeIndex
     if (modes[modeIndex] == "Window Management")
@@ -65,7 +62,6 @@ handleRight(n) {
     }
 }
 handleLeft(n) {
-    global contextSensitive
     global modes
     global modeIndex
     if (modes[modeIndex] == "Window Management")
@@ -91,6 +87,12 @@ PgDn:: {
     global modeIndex
     global modes
     modeIndex := cycleArrayIndex(modes, modeIndex)
+    flyOut(arrayIndexToCarousselString(modeIndex, modes, "vertical"), flyOutduration_StatusUpdate, , 2)
+}
+PgUp:: {
+    global modeIndex
+    global modes
+    modeIndex := cycleArrayIndex(modes, modeIndex, -1)
     flyOut(arrayIndexToCarousselString(modeIndex, modes, "vertical"), flyOutduration_StatusUpdate, , 2)
 }
 
