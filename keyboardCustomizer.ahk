@@ -95,7 +95,8 @@ PgUp:: {
     modeIndex := cycleArrayIndex(modes, modeIndex, -1)
     flyOut(arrayIndexToCarousselString(modeIndex, modes, "vertical"), flyOutduration_StatusUpdate, , 2)
 }
-
+Ins::^#Right
+Del::^#Left
 ;; #HOTIF Section used by any keyboard EXCEPT the macro keyboard
 #HotIf !macroKeyboardCM.IsActive
 

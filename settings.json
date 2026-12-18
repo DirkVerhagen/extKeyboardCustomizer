@@ -1,0 +1,32 @@
+{
+    "modes": {
+        "Window Management": {
+            "Left": [
+                "alignLeft",
+                "shiftWindowMonitorLeft"
+            ],
+            "Right": [
+                "alighRight",
+                "shiftWindowMonitorRight"
+            ],
+            "Up": [
+                "alighUp"
+            ],
+            "Down": [
+                "alighDown"
+            ],
+            "colors": [
+                "1",
+                "1",
+                "1",
+                "1"
+            ]
+        },
+        "Context Sensitive": {
+            "Code": {
+                "matchString": "ahk_exe code.exe"
+            }
+        },
+        "Application Shortcuts": {}
+    }
+}
