@@ -25,12 +25,14 @@ Persistent
 #include "..\lib\personal\notifications.ahk"
 #include "..\lib\personal\tapHandlers.ahk"
 #include "..\lib\personal\converters.ahk"
+#include "..\lib\JSON.ahk"
 
+global settings := readKeyboardSettingsJSON()
 global AHI := AutoHotInterception()
 global keyboardId := AHI.GetKeyboardId(0x27A7, 0x2501)
 ;global keyboardId := AHI.GetKeyboardIdFromHandle("HID\{00001812-0000-1000-8000-00805f9b34fb}_Dev_VID&02046d_PID&b378_REV&0015&Col01")
-global modes := ["Window Management", "Context Sensitive", "Shortcuts"]
-global modeIndex := 1
+global modes := MapToArray(settings["modes"])
+global modeIndex := IndexOf(modes, "Window Management")
 macroKeyboardCM := AHI.CreateContextManager(keyboardId)
 
 ;; FUNCTIONS
@@ -74,6 +76,26 @@ handleLeft(n) {
         }
     else if (modes[modeIndex] == "Context Sensitive") {
         flyOut("Currently selected window: " . WinGetTitle("A") . "`n" . "Currently selected process: " . WinGetProcessName("A"), flyOutduration_StatusUpdate, , 2, , "0000FF")
+    }
+}
+readKeyboardSettingsJSON() {
+    jsonFilePath := A_ScriptDir "\settings.json"
+    if !FileExist(jsonFilePath) {
+        MsgBox("Error: The file '" jsonFilePath "' was not found.")
+        ExitApp
+    }
+
+    jsonText := FileRead(jsonFilePath, "UTF-8")
+
+    try {
+        parsedData := JSON.parse(jsonText)
+
+        ; Return the Map containing all services and their grouped properties
+        return parsedData
+
+    } catch Error as err {
+        MsgBox("Failed to parse JSON:`n" err.Message)
+        ExitApp
     }
 }
 
