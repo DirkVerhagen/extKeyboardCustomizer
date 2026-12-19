@@ -38,12 +38,49 @@ macroKeyboardCM := AHI.CreateContextManager(keyboardId)
 global settings := readJSON("settings.json")
 global modes := MapToArray(settings["modes"])
 global modeIndex := IndexOf(modes, "Window Management")
+global keyBindings := settings["modes"][modes[modeIndex]]
+global actions := Map(
+    "alignLeft", alignLeft,
+    "alignRight", alignRight,
+    "alignUp", alignUp,
+    "alignDown", alignDown,
+    "shiftWindowMonitorRight", shiftWindowMonitorRight,
+    "shiftWindowMonitorLeft", shiftWindowMonitorLeft
+)
 
-
+run(funcName, params*) {
+    if Actions.Has(funcName) {
+        return Actions[funcName](params*)
+    }
+    throw ValueError("Unknown action from JSON: " funcName)
+}
+alignLeft() {
+    Send("#{Left}")
+    return 1
+}
+alignRight() {
+    Send("#{Right}")
+    return 1
+}
+alignUp() {
+    Send("#{Up}")
+    return 1
+}
+alignDown() {
+    Send("#{Down}")
+    return 1
+}
+shiftWindowMonitorRight() {
+    Send("#+{Right}")
+}
+shiftWindowMonitorLeft() {
+    Send("#+{Left}")
+}
 ;; FUNCTIONS
 escHandler(n) {
     global modes
     global modeIndex
+
     switch n {
         case 1:
             Send("{Esc}")
@@ -53,53 +90,43 @@ escHandler(n) {
     }
 
 }
-handleRight(n) {
-    global modes
-    global modeIndex
-    if (modes[modeIndex] == "Window Management")
-        switch n {
-            case 1:
-                Send("#{Right}")
-            case 2:
-                Send("+#{Right}")
-
-        }
-    else if (modes[modeIndex] == "Context Sensitive") {
-        flyOut("Currently selected window: " . WinGetTitle("A") . "`n" . "Currently selected process: " . WinGetProcessName("A"), flyOutduration_StatusUpdate, , 2, , "0000FF")
-    }
-}
-handleLeft(n) {
-    global modes
-    global modeIndex
-    if (modes[modeIndex] == "Window Management")
-        switch n {
-            case 1:
-                Send("#{Left}")
-            case 2:
-                Send("#+{Left}")
-
-        }
-    else if (modes[modeIndex] == "Context Sensitive") {
-        flyOut("Currently selected window: " . WinGetTitle("A") . "`n" . "Currently selected process: " . WinGetProcessName("A"), flyOutduration_StatusUpdate, , 2, , "0000FF")
+handleConfiguredHotkey(keyCode, n) {
+    global keyBindings
+    actions := []
+    try
+        actions := keyBindings[keyCode]
+    catch
+        errorFlyOut("No hotkey defined for RIGHT")
+    ; actions := [alignRight, shiftWindowMonitorRight]
+    ; we could just run actions n instead of looking at the length
+    ; but in this way we are guarded against multi-taps for single command keys
+    if actions.Length == 1
+        run(actions[1])
+    else if actions.Length > 1 {
+        run(actions[n])
     }
 }
 
 ;; #HOTIF Section used by ONLY the macro keyboard
 #HotIf macroKeyboardCM.IsActive
-Right:: HandleTap("Right", handleRight)
-Left:: HandleTap("Left", handleLeft)
-Up::#Up
-Down::#Down
+Right:: HandleTap("Right", handleConfiguredHotkey.Bind("Right"))
+Left:: HandleTap("Right", handleConfiguredHotkey.Bind("Left"))
+Up:: HandleTap("Right", handleConfiguredHotkey.Bind("Up"))
+Down:: HandleTap("Right", handleConfiguredHotkey.Bind("Down"))
 PgDn:: {
     global modeIndex
     global modes
+    global keyBindings
     modeIndex := cycleArrayIndex(modes, modeIndex)
+    keyBindings := settings["modes"][modes[modeIndex]]
     flyOut(arrayIndexToCarousselString(modeIndex, modes, "vertical"), flyOutduration_StatusUpdate, , 2)
 }
 PgUp:: {
     global modeIndex
     global modes
+    global keyBindings
     modeIndex := cycleArrayIndex(modes, modeIndex, -1)
+    keyBindings := settings["modes"][modes[modeIndex]]
     flyOut(arrayIndexToCarousselString(modeIndex, modes, "vertical"), flyOutduration_StatusUpdate, , 2)
 }
 Ins::^#Right

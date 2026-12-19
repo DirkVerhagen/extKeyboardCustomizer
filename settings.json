@@ -6,14 +6,14 @@
                 "shiftWindowMonitorLeft"
             ],
             "Right": [
-                "alighRight",
+                "alignRight",
                 "shiftWindowMonitorRight"
             ],
             "Up": [
-                "alighUp"
+                "alignUp"
             ],
             "Down": [
-                "alighDown"
+                "alignDown"
             ],
             "colors": [
                 "1",
