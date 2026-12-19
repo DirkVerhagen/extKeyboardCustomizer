@@ -1,6 +1,7 @@
 /************************************************************************
  * @description Script where you can configure hotkeys from a specific keyboard so you can convert any keyboard to a macro keyboard (or switch to any other mode really)
  * This script does depend on AutoHotInterception being installed (see installation instructions at https://github.com/evilC/AutoHotInterception )
+ * It uses taphandlers so in your JSON you can configure multiple actions for one hotkey in an array (see example JSON)
  * @author Dirk Verhagen
  * @date 2026/12/14
  * @version 0.0.1
@@ -26,7 +27,6 @@ Persistent
 #include "..\lib\personal\tapHandlers.ahk"
 #include "..\lib\personal\converters.ahk"
 #include "..\lib\personal\fileoperations.ahk"
-#include "..\lib\JSON.ahk"
 
 ; Initialize keyboard context manager
 global AHI := AutoHotInterception()
@@ -47,13 +47,14 @@ global actions := Map(
     "shiftWindowMonitorRight", shiftWindowMonitorRight,
     "shiftWindowMonitorLeft", shiftWindowMonitorLeft
 )
-
+;; SUPPORTING FUNCTIONS
 run(funcName, params*) {
     if Actions.Has(funcName) {
         return Actions[funcName](params*)
     }
     throw ValueError("Unknown action from JSON: " funcName)
 }
+;; FUNCTIONS PERFORMING CONFIGURABLE ACTIONS
 alignLeft() {
     Send("#{Left}")
     return 1
@@ -76,11 +77,8 @@ shiftWindowMonitorRight() {
 shiftWindowMonitorLeft() {
     Send("#+{Left}")
 }
-;; FUNCTIONS
+;; KEYBOARD HANDLING FUNCTIONS
 escHandler(n) {
-    global modes
-    global modeIndex
-
     switch n {
         case 1:
             Send("{Esc}")
@@ -88,7 +86,6 @@ escHandler(n) {
             flyOut("Ending Macro Keyboard script", , , 2)
             SetTimer(ExitApp, -1000)
     }
-
 }
 handleConfiguredHotkey(keyCode, n) {
     global keyBindings
@@ -96,8 +93,7 @@ handleConfiguredHotkey(keyCode, n) {
     try
         actions := keyBindings[keyCode]
     catch
-        errorFlyOut("No hotkey defined for RIGHT")
-    ; actions := [alignRight, shiftWindowMonitorRight]
+        errorFlyOut("No hotkey defined for key: [ " . keyCode . " ]")
     ; we could just run actions n instead of looking at the length
     ; but in this way we are guarded against multi-taps for single command keys
     if actions.Length == 1
