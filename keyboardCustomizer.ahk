@@ -48,7 +48,7 @@ global actions := Map(
     "shiftWindowMonitorLeft", shiftWindowMonitorLeft
 )
 ;; SUPPORTING FUNCTIONS
-run(funcName, params*) {
+executeFunction(funcName, params*) {
     if Actions.Has(funcName) {
         return Actions[funcName](params*)
     }
@@ -73,9 +73,11 @@ alignDown() {
 }
 shiftWindowMonitorRight() {
     Send("#+{Right}")
+    return 1
 }
 shiftWindowMonitorLeft() {
     Send("#+{Left}")
+    return 1
 }
 ;; KEYBOARD HANDLING FUNCTIONS
 escHandler(n) {
@@ -97,18 +99,18 @@ handleConfiguredHotkey(keyCode, n) {
     ; we could just run actions n instead of looking at the length
     ; but in this way we are guarded against multi-taps for single command keys
     if actions.Length == 1
-        run(actions[1])
+        executeFunction(actions[1])
     else if actions.Length > 1 {
-        run(actions[n])
+        executeFunction(actions[n])
     }
 }
 
 ;; #HOTIF Section used by ONLY the macro keyboard
 #HotIf macroKeyboardCM.IsActive
-Right:: HandleTap("Right", handleConfiguredHotkey.Bind("Right"))
-Left:: HandleTap("Right", handleConfiguredHotkey.Bind("Left"))
-Up:: HandleTap("Right", handleConfiguredHotkey.Bind("Up"))
-Down:: HandleTap("Right", handleConfiguredHotkey.Bind("Down"))
+Right:: HandleTap("Generic", handleConfiguredHotkey.Bind("Right"))
+Left:: HandleTap("Generic", handleConfiguredHotkey.Bind("Left"))
+Up:: HandleTap("Generic", handleConfiguredHotkey.Bind("Up"))
+Down:: HandleTap("Generic", handleConfiguredHotkey.Bind("Down"))
 PgDn:: {
     global modeIndex
     global modes
